@@ -1,6 +1,7 @@
 export interface FaqEntry {
   question: string;
   answer: string;
+  category?: string;
 }
 
 const CACHE_TTL_MS = 60_000;
@@ -47,6 +48,7 @@ function parseCsv(csv: string): FaqEntry[] {
   const header = parseCsvLine(lines[0]).map((h) => h.trim().toLowerCase());
   const questionIdx = header.findIndex((h) => h === "question" || h === "คำถาม");
   const answerIdx = header.findIndex((h) => h === "answer" || h === "คำตอบ");
+  const categoryIdx = header.findIndex((h) => h === "category" || h === "หมวด");
 
   if (questionIdx === -1 || answerIdx === -1) return [];
 
@@ -55,8 +57,9 @@ function parseCsv(csv: string): FaqEntry[] {
     const cells = parseCsvLine(lines[i]);
     const question = cells[questionIdx]?.trim();
     const answer = cells[answerIdx]?.trim();
+    const category = categoryIdx !== -1 ? cells[categoryIdx]?.trim() : undefined;
     if (question && answer) {
-      entries.push({ question, answer });
+      entries.push({ question, answer, category: category || undefined });
     }
   }
   return entries;
@@ -91,5 +94,7 @@ export function getCachedFaqEntries(): FaqEntry[] | null {
 }
 
 export function faqEntriesToText(entries: FaqEntry[]): string {
-  return entries.map((e) => `Q: ${e.question} / A: ${e.answer}`).join("\n");
+  return entries
+    .map((e) => (e.category ? `[${e.category}] Q: ${e.question} / A: ${e.answer}` : `Q: ${e.question} / A: ${e.answer}`))
+    .join("\n");
 }

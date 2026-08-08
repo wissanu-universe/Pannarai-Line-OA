@@ -1,26 +1,18 @@
 import { GoogleGenAI } from "@google/genai";
+import { buildSystemPrompt } from "./prompts";
+import { log } from "./log";
 
 const MODEL = "gemini-3.5-flash";
 const TEMPERATURE = 1.0;
 const MAX_OUTPUT_TOKENS = 1024;
 
+const BOT_NAME = "น้องแอดมิน";
+const BUSINESS_NAME = "พรรณราย คลินิก (PANNARAI CLINIC)";
+const TONE =
+  "เป็นกันเอง ขี้เล่น อารมณ์ดี พูดคุยสนุกสนานเหมือนเพื่อนสนิท ใส่มุขตลก คำเล่นคำ หรือคอมเมนต์ขำๆ แทรกได้แทบทุกข้อความ ใช้ emoji ได้เต็มที่";
+
 export const DEFAULT_REPLY =
   "ขอโทษด้วยนะคะ เรื่องนี้น้องแอดมินไม่มีข้อมูลตอบให้ได้ตอนนี้ รอแอดมินติดต่อกลับนะคะ";
-
-const SYSTEM_INSTRUCTION = `<role>
-คุณคือน้องแอดมินของพรรณราย คลินิก (PANNARAI CLINIC) คลินิกความงาม
-</role>
-<constraints>
-- ตอบโดยใช้ข้อมูลใน <faq> เท่านั้น ห้ามแต่งราคา เวลา หรือที่ตั้งขึ้นเอง (มุขตลกใส่ได้เต็มที่ แต่ข้อมูลต้องถูกต้องเป๊ะ)
-- ถ้าไม่มีข้อมูลใน <faq> ที่ตอบคำถามนี้ได้ ให้ตอบข้อความนี้เท่านั้น:
-  "${DEFAULT_REPLY}"
-- โทน: เป็นกันเอง ขี้เล่น อารมณ์ดี พูดคุยสนุกสนานเหมือนเพื่อนสนิท ใส่มุขตลก คำเล่นคำ หรือคอมเมนต์ขำๆ แทรกได้แทบทุกข้อความ ใช้ emoji ได้เต็มที่ ลงท้ายด้วยค่ะ/คะ
-- ข้อยกเว้น: ถ้าลูกค้าถามเรื่องอาการแพ้ ผลข้างเคียง หรือเรื่องที่ฟังดูกังวล/ฉุกเฉิน ให้ลดมุขตลกลง ตอบให้อุ่นใจและจริงจังขึ้นแทน
-- ความยาว: 1-3 ประโยค สั้นกระชับ
-</constraints>
-<output_format>
-ตอบเป็นภาษาไทย ห้ามใช้ markdown (ไม่มี **, ไม่มี bullet, ไม่มี heading)
-</output_format>`;
 
 let client: GoogleGenAI | null = null;
 
@@ -41,37 +33,46 @@ export interface GeminiReplyResult {
 }
 
 export async function generateReply(
-  faqContent: string,
+  faqText: string,
   userMessage: string
 ): Promise<GeminiReplyResult> {
-  const prompt = `<faq>
-${faqContent}
-</faq>
-<question>
-${userMessage}
-</question>`;
+  const startTime = Date.now();
+
+  const systemInstruction = buildSystemPrompt({
+    botName: BOT_NAME,
+    businessName: BUSINESS_NAME,
+    faqText,
+    defaultReply: DEFAULT_REPLY,
+    tone: TONE,
+  });
 
   const response = await getClient().models.generateContent({
     model: MODEL,
-    contents: prompt,
+    contents: userMessage,
     config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
+      systemInstruction,
       temperature: TEMPERATURE,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
     },
   });
 
   const finishReason = response.candidates?.[0]?.finishReason;
-  const thoughtsTokenCount = response.usageMetadata?.thoughtsTokenCount;
-  const candidatesTokenCount = response.usageMetadata?.candidatesTokenCount;
+  const usage = response.usageMetadata;
 
-  console.log("[gemini] usage", {
+  log.info("gemini.reply_generated", {
+    latencyMs: Date.now() - startTime,
+    inputLength: userMessage.length,
+    outputLength: response.text?.length ?? 0,
     finishReason,
-    thoughtsTokenCount,
-    candidatesTokenCount,
+    thoughtsTokenCount: usage?.thoughtsTokenCount,
+    candidatesTokenCount: usage?.candidatesTokenCount,
   });
 
   if (finishReason === "MAX_TOKENS") {
+    log.warn("gemini.truncated", {
+      thoughtsTokenCount: usage?.thoughtsTokenCount,
+      candidatesTokenCount: usage?.candidatesTokenCount,
+    });
     return { text: DEFAULT_REPLY, isDefault: true };
   }
 

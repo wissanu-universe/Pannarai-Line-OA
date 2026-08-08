@@ -8,7 +8,7 @@ export function verifySignature(body: string, signature: string | null): boolean
 
 let client: messagingApi.MessagingApiClient | null = null;
 
-function getClient(): messagingApi.MessagingApiClient {
+export function getLineClient(): messagingApi.MessagingApiClient {
   if (!client) {
     const channelAccessToken = process.env.LINE_CHANNEL_ACCESS_TOKEN;
     if (!channelAccessToken) {
@@ -20,8 +20,15 @@ function getClient(): messagingApi.MessagingApiClient {
 }
 
 export async function replyText(replyToken: string, text: string): Promise<void> {
-  await getClient().replyMessage({
+  await getLineClient().replyMessage({
     replyToken,
+    messages: [{ type: "text", text }],
+  });
+}
+
+export async function pushText(to: string, text: string): Promise<void> {
+  await getLineClient().pushMessage({
+    to,
     messages: [{ type: "text", text }],
   });
 }

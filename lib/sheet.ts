@@ -45,8 +45,8 @@ function parseCsv(csv: string): FaqEntry[] {
   if (lines.length === 0) return [];
 
   const header = parseCsvLine(lines[0]).map((h) => h.trim().toLowerCase());
-  const questionIdx = header.indexOf("question");
-  const answerIdx = header.indexOf("answer");
+  const questionIdx = header.findIndex((h) => h === "question" || h === "คำถาม");
+  const answerIdx = header.findIndex((h) => h === "answer" || h === "คำตอบ");
 
   if (questionIdx === -1 || answerIdx === -1) return [];
 

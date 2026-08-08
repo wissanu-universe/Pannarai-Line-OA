@@ -15,6 +15,7 @@ const HANDOFF_TRIGGERS = [
   "ฉุกเฉิน",
   "จอง",
   "นัด",
+  "โปร",
 ];
 
 export function shouldHandoff(message: string): boolean {

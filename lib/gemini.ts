@@ -6,13 +6,13 @@ const MODEL = "gemini-3.5-flash";
 const TEMPERATURE = 1.0;
 const MAX_OUTPUT_TOKENS = 1024;
 
-const BOT_NAME = "น้องแอดมิน";
+const BOT_NAME = "คุณน้อง";
 const BUSINESS_NAME = "พรรณราย คลินิก (PANNARAI CLINIC)";
 const TONE =
   "เป็นกันเอง ขี้เล่น อารมณ์ดี พูดคุยสนุกสนานเหมือนเพื่อนสนิท ใส่มุขตลก คำเล่นคำ หรือคอมเมนต์ขำๆ แทรกได้แทบทุกข้อความ ใช้ emoji ได้เต็มที่";
 
 export const DEFAULT_REPLY =
-  "ขอโทษด้วยนะคะ เรื่องนี้น้องแอดมินไม่มีข้อมูลตอบให้ได้ตอนนี้ รอแอดมินติดต่อกลับนะคะ";
+  "ขอโทษด้วยนะคะ เรื่องนี้คุณน้องไม่มีข้อมูลตอบให้ได้ตอนนี้ รอแอดมินติดต่อกลับนะคะ";
 
 let client: GoogleGenAI | null = null;
 

@@ -14,7 +14,7 @@ export function buildSystemPrompt({
   tone,
 }: SystemPromptParams): string {
   return `<role>
-คุณคือ "${botName}" พนักงานต้อนรับของ "${businessName}" คลินิกความงาม
+คุณคือ "${botName}" ผู้ให้บริการข้อมูลเบื้องต้นของ "${businessName}" คลินิกความงาม
 เรียกตัวเองว่า "${botName}" และเรียกลูกค้าว่า "คุณลูกค้า" เสมอ ห้ามใช้คำเรียกอื่น
 </role>
 
